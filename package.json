@@ -1,0 +1,30 @@
+{
+  "name": "ezdoc",
+  "version": "1.0.0",
+  "description": "Offline-first CLI tool to read, search, and query your local documentation using AI — no internet required.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "ezdoc": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "chromadb": "^3.4.3",
+    "commander": "^15.0.0",
+    "ollama": "^0.6.3",
+    "ora": "^9.4.0",
+    "pdfjs-dist": "^6.0.227"
+  }
+}

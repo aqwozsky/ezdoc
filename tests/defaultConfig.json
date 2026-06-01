@@ -1,0 +1,14 @@
+[
+  {
+    "model": "llama3",
+    "embedModel": "nomic-embed-text",
+    "chunkSize": 1024,
+    "chunkOverlap": 200,
+    "embeddingConcurrency": 2,
+    "topK": 8,
+    "memoryPath": ".ezdoc/memory.json",
+    "indexPath": ".ezdoc/index",
+    "apiMode": false,
+    "docsPath": ""
+  }
+]
