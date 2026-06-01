@@ -1,0 +1,6 @@
+To be added:
+
+[] Ollama host override — currently only connects to localhost, add ollamaHost to config to connect to Ollama on another machine
+[] ChromaDB distance function — specify cosine/L2 when creating collection (whatever the default is currently)
+[] ezdoc ask --model mistral — one-time model override flag
+[] ezdoc add file.pdf — command to add a single file to the index
