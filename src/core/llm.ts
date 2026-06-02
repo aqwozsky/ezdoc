@@ -3,6 +3,7 @@
 import { Ollama } from "ollama";
 import type { Message } from "../types/index.js";
 import { loadConfig } from "../utils/config.js";
+import chalk from "chalk";
 
 const config = loadConfig();
 
@@ -39,6 +40,11 @@ ${context}`;
   return response.message.content;
 }
 
+export async function userHasModel(modelName: String): Promise<boolean> {
+  const list = await ollama.list();
+  return list.models.some((m) => m.name.startsWith(modelName.toString()));
+}
+
 export async function streamAskLLM(
   question: string,
   context: string,
@@ -62,6 +68,18 @@ ${context}`;
     })),
     { role: "user" as const, content: question },
   ];
+  // Checks if modeloverride is true and user has the model
+  if (modelOverride) {
+    const hasmodel = await userHasModel(modelOverride.toString());
+    if (!hasmodel) {
+      console.log(
+        chalk.red(
+          `You don't have the ${modelOverride}. You can try using: ollama pull ${modelOverride}`,
+        ),
+      );
+      process.exit(1);
+    }
+  }
 
   const stream = await ollama.chat({
     model: modelOverride?.toString() ?? config.model.toString(),

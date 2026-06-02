@@ -7,7 +7,7 @@
 
 ## Todo
 
-[] Model validation — warn if --model is not pulled in Ollama, suggest ollama pull
+[x] Model validation — warn if --model is not pulled in Ollama, suggest ollama pull
 [] ezdoc serve — tiny HTTP API with POST /ask endpoint for browser/tool queries
 [] ezdoc watch — watch a directory and auto-index new/changed files
 [] Unit tests — vitest, start with chunkText and splitIntoSegments pure functions
