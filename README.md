@@ -73,6 +73,19 @@ npm link                    # makes `ezdoc` available globally
 ezdoc install               # creates config directory and default config
 ```
 
+### Uninstall
+
+```bash
+# If installed via install.sh:
+rm -rf ~/.local/share/ezdoc ~/.local/bin/ezdoc
+
+# If installed via npm:
+npm uninstall -g ezdoc
+
+# Remove user data (index, config, memory):
+rm -rf ~/.ezdoc ~/.config/.ezdoc
+```
+
 ## Quick Start
 
 ```bash

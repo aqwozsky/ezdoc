@@ -73,6 +73,19 @@ npm link                    # `ezdoc` komutunu global yapar
 ezdoc install               # config dizini ve varsayılan ayarları oluşturur
 ```
 
+### Kaldırma
+
+```bash
+# install.sh ile kurulduysa:
+rm -rf ~/.local/share/ezdoc ~/.local/bin/ezdoc
+
+# npm ile kurulduysa:
+npm uninstall -g ezdoc
+
+# Kullanıcı verilerini sil (indeks, config, hafıza):
+rm -rf ~/.ezdoc ~/.config/.ezdoc
+```
+
 ## Hızlı Başlangıç
 
 ```bash

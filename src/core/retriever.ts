@@ -6,19 +6,40 @@ import type { DocumentChunk, QueryResult } from "../types/index.js";
 import type { EmbeddedChunk } from "./embedder.js";
 import { loadConfig } from "../utils/config.js";
 
-const config = loadConfig();
-
 // ---------------------------------------------------------------------------
 // Client
 // ---------------------------------------------------------------------------
 
-const chroma = new ChromaClient({ path: config.ChromaDbUrl });
+function parseChromaUrl(url: string): { host: string; port: number } {
+  try {
+    const u = new URL(url);
+    return { host: u.hostname, port: parseInt(u.port) || 8000 };
+  } catch {
+    return { host: "localhost", port: 8000 };
+  }
+}
+
+const config = loadConfig();
+const chromaUrl = parseChromaUrl(config.ChromaDbUrl);
+
+const chroma = new ChromaClient({
+  host: chromaUrl.host,
+  port: chromaUrl.port,
+});
+
 const COLLECTION_NAME = "ezdoc";
+
+// Dummy embedding function — we supply our own embeddings from Ollama.
+// This suppresses ChromaDB's "DefaultEmbeddingFunction" warning.
+const noopEmbedding = {
+  generate: () => Promise.resolve([] as number[][]),
+};
 
 async function getCollection(): Promise<Collection> {
   return chroma.getOrCreateCollection({
     name: COLLECTION_NAME,
     metadata: { "hnsw:space": "cosine" },
+    embeddingFunction: noopEmbedding as any,
   });
 }
 
