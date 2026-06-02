@@ -25,6 +25,30 @@ chroma run --path ./chroma-data
 
 ## Install
 
+### Quick install (recommended)
+
+```bash
+git clone https://github.com/bariscanatas/ezdoc.git
+cd ezdoc
+./install.sh
+```
+
+This will:
+- Check Node.js >= 20 and npm
+- Install dependencies & build
+- Install to `~/.local/share/ezdoc`
+- Create `ezdoc` command in `~/.local/bin`
+
+If `~/.local/bin` is not in your PATH, add this to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Then reload: `source ~/.zshrc`
+
+### Manual install
+
 ```bash
 git clone https://github.com/bariscanatas/ezdoc.git
 cd ezdoc
@@ -33,10 +57,10 @@ npm run build
 npm link                    # makes `ezdoc` available globally
 ```
 
-Or use the built-in installer:
+### Post-install setup
 
 ```bash
-ezdoc install
+ezdoc install               # creates config directory and default config
 ```
 
 ## Usage
