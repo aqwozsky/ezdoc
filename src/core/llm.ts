@@ -4,15 +4,15 @@ import { Ollama } from "ollama";
 import type { Message } from "../types/index.js";
 import { loadConfig } from "../utils/config.js";
 
-const ollama = new Ollama();
+const config = loadConfig();
+
+const ollama = new Ollama({ host: config.ollamaHost });
 
 export async function askLLM(
   question: string,
   context: string,
   history: Message[],
 ): Promise<string> {
-  const config = loadConfig();
-
   const systemPrompt = `You are a helpful documentation assistant.
 Answer the user's question based ONLY on the provided documentation context.
 If the answer is not in the context, say "I couldn't find this in the documentation."
@@ -44,9 +44,8 @@ export async function streamAskLLM(
   context: string,
   history: Message[],
   onChunk: (chunk: string) => void,
+  modelOverride?: string,
 ): Promise<string> {
-  const config = loadConfig();
-
   const systemPrompt = `You are a helpful documentation assistant.
 Answer the user's question based ONLY on the provided documentation context.
 If the answer is not in the context, say "I couldn't find this in the documentation."
@@ -65,7 +64,7 @@ ${context}`;
   ];
 
   const stream = await ollama.chat({
-    model: config.model,
+    model: modelOverride?.toString() ?? config.model.toString(),
     messages,
     stream: true,
   });

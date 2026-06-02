@@ -12,6 +12,7 @@ export interface Config {
   apiMode: boolean;
   docsPath: string;
   ChromaDbUrl: string;
+  ollamaHost: string;
 }
 
 export interface Message {

@@ -6,6 +6,8 @@ import { Ollama } from "ollama";
 import type { DocumentChunk } from "../types/index.js";
 import { loadConfig } from "../utils/config.js";
 
+const config = loadConfig();
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -42,7 +44,7 @@ export interface IngestOptions {
 // Ollama client
 // ---------------------------------------------------------------------------
 
-const ollama = new Ollama();
+const ollama = new Ollama({ host: config.ollamaHost });
 
 // ---------------------------------------------------------------------------
 // File readers
@@ -256,7 +258,7 @@ export async function embedText(text: string): Promise<number[]> {
 // File & directory processing
 // ---------------------------------------------------------------------------
 
-function isSupportedExt(ext: string): ext is `.${SupportedType}` {
+export function isSupportedExt(ext: string): ext is `.${SupportedType}` {
   return (SUPPORTED_EXTENSIONS as readonly string[]).includes(ext);
 }
 

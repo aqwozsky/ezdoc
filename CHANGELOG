@@ -1,6 +1,13 @@
-To be added:
+## Done
 
-[] Ollama host override — currently only connects to localhost, add ollamaHost to config to connect to Ollama on another machine
-[] ChromaDB distance function — specify cosine/L2 when creating collection (whatever the default is currently)
-[] ezdoc ask --model mistral — one-time model override flag
-[] ezdoc add file.pdf — command to add a single file to the index
+[x] Ollama host override — add ollamaHost to config to connect to Ollama on another machine
+[x] ChromaDB distance function — specify cosine when creating collection
+[x] ezdoc ask --model mistral — one-time model override flag
+[x] ezdoc add file.pdf — command to add a single file to the index
+
+## Todo
+
+[] Model validation — warn if --model is not pulled in Ollama, suggest ollama pull
+[] ezdoc serve — tiny HTTP API with POST /ask endpoint for browser/tool queries
+[] ezdoc watch — watch a directory and auto-index new/changed files
+[] Unit tests — vitest, start with chunkText and splitIntoSegments pure functions

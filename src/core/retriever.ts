@@ -16,7 +16,10 @@ const chroma = new ChromaClient({ path: config.ChromaDbUrl });
 const COLLECTION_NAME = "ezdoc";
 
 async function getCollection(): Promise<Collection> {
-  return chroma.getOrCreateCollection({ name: COLLECTION_NAME });
+  return chroma.getOrCreateCollection({
+    name: COLLECTION_NAME,
+    metadata: { "hnsw:space": "cosine" },
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -48,7 +48,7 @@ function printSources(results: Awaited<ReturnType<typeof queryChunks>>): void {
 // Main
 // ---------------------------------------------------------------------------
 
-export async function runAsk(question: string): Promise<void> {
+export async function runAsk(question: string, llmName?: string): Promise<void> {
   const config = loadConfig();
 
   // 1. Check Ollama
@@ -99,7 +99,7 @@ export async function runAsk(question: string): Promise<void> {
   await streamAskLLM(question, context, history, (chunk) => {
     process.stdout.write(chalk.white(chunk));
     fullAnswer += chunk;
-  });
+  }, llmName);
 
   console.log("\n");
 

@@ -1,13 +1,17 @@
 // src/index.ts
 
 import { Command } from "commander";
+import path from "node:path";
 import chalk from "chalk";
 import { runAsk } from "./commands/ask.js";
 import { runInit } from "./commands/init.js";
 import { clearMemory, getMessages } from "./core/memory.js";
-import { getIndexStats, clearIndex } from "./core/retriever.js";
+import { getIndexStats, clearIndex, storeChunks } from "./core/retriever.js";
 import { loadConfig, saveConfig } from "./utils/config.js";
 import { Install } from "./commands/install.js";
+import { processFile } from "./core/embedder.js";
+
+const config = loadConfig();
 
 const program = new Command();
 
@@ -43,8 +47,9 @@ installCommand.action(async () => {
 program
   .command("ask <question>")
   .description("Ask a question about your documentation")
-  .action(async (question: string) => {
-    await runAsk(question);
+  .option("--model <name>", "Override the LLM model for this query")
+  .action(async (question: string, options: { model?: string }) => {
+    await runAsk(question, options.model);
   });
 
 // ---------------------------------------------------------------------------
@@ -173,6 +178,34 @@ program
     for (const [k, v] of Object.entries(config)) {
       console.log(`  ${chalk.cyan(k)}: ${chalk.white(String(v))}`);
     }
+  });
+
+// ---------------------------------------------------------------------------
+// add <file>
+// ---------------------------------------------------------------------------
+
+program
+  .command("add <file>")
+  .description("Add a single file to the document index")
+  .action(async (file: string) => {
+    const ext = path.extname(file).toLowerCase();
+    if (![".md", ".pdf", ".html"].includes(ext)) {
+      console.log(
+        chalk.red(
+          "Unsupported file format. Supported: .md, .pdf, .html",
+        ),
+      );
+      process.exit(1);
+    }
+
+    const chunks = await processFile(file);
+    if (chunks.length === 0) {
+      console.log(chalk.yellow("No content extracted from file."));
+      process.exit(0);
+    }
+
+    await storeChunks(chunks);
+    console.log(chalk.green(`✓ Added: ${file} (${chunks.length} chunks)`));
   });
 
 // ---------------------------------------------------------------------------
