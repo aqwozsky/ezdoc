@@ -1,190 +1,183 @@
-# EZDOC
+# ezdoc
 
-> Offline-first CLI tool to read, search, and query your local documentation using AI — no internet required.
+Offline-first CLI tool to read, search, and query your local documentation using AI — no internet required.
+
+Index your markdown, HTML, and PDF docs, then ask questions in natural language. Everything runs locally via [Ollama](https://ollama.com) + [ChromaDB](https://www.trychroma.com/).
+
+## Prerequisites
+
+- [Ollama](https://ollama.com) running locally (`ollama serve`)
+- [ChromaDB](https://www.trychroma.com/) running locally on port 8000
+- Node.js >= 20
+
+Pull the required models:
 
 ```bash
-ezdoc ask "How do I create an enum in TypeScript?"
+ollama pull llama3              # or any chat model you prefer
+ollama pull nomic-embed-text    # embedding model
 ```
 
----
+Start ChromaDB:
 
-## What is EZDOC?
+```bash
+chroma run --path ./chroma-data
+# or with uvx:
+uvx --from chromadb chroma run --path ./chroma-data --port 8000
+```
 
-EZDOC is a command-line tool that lets you interact with your locally stored documentation using a local AI model. Point it at your docs folder, ask questions in plain language, and get answers — completely offline.
+## Install
 
-It uses a local LLM (via Ollama) to understand your questions and search through your documents to find the most relevant answers. Think of it as a personal AI assistant that only knows what you've given it.
+### Quick install (recommended)
 
----
+```bash
+git clone https://github.com/aqwozsky/ezdoc.git
+cd ezdoc
+./install.sh
+```
+
+This will:
+- Check Node.js >= 20 and npm
+- Install dependencies & build
+- Install to `~/.local/share/ezdoc`
+- Create `ezdoc` command in `~/.local/bin`
+
+If `~/.local/bin` is not in your PATH, add this to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Then reload: `source ~/.zshrc`
+
+### Install via npm
+
+```bash
+npm install -g github:aqwozsky/ezdoc
+```
+
+This clones the repo and runs `prepare` to build automatically.
+
+### Manual install
+
+```bash
+git clone https://github.com/aqwozsky/ezdoc.git
+cd ezdoc
+npm install
+npm run build
+npm link                    # makes `ezdoc` available globally
+```
+
+### Post-install setup
+
+```bash
+ezdoc install               # creates config directory and default config
+```
+
+## Quick Start
+
+```bash
+# 1. Index your docs
+ezdoc init --path ~/my-docs
+
+# 2. Ask a question
+ezdoc ask "How do I configure the logging system?"
+
+# 3. Add a single file
+ezdoc add ~/my-docs/new-page.md
+
+# 4. Ask with a different model
+ezdoc ask "Explain the architecture" --model mistral
+```
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `ezdoc init --path <dir> [--force]` | Index a documentation folder |
+| `ezdoc ask <question> [--model <name>]` | Ask a question, optional model override |
+| `ezdoc add <file>` | Add a single file to the index |
+| `ezdoc install` | Create config directory and default config |
+| `ezdoc index status` | Show collection name, chunk count, docs path |
+| `ezdoc index rebuild` | Wipe and re-index from the saved docs path |
+| `ezdoc memory list` | Show conversation history |
+| `ezdoc memory clear` | Clear all conversation history |
+| `ezdoc config` | Show current config |
+| `ezdoc config --set key=value` | Update a config value |
 
 ## Features
 
 - **Fully offline** — runs entirely on your machine, no data leaves your system
-- **Local AI** — powered by Ollama, supports models like `llama3`, `mistral`, `deepseek-coder`
-- **Persistent memory** — conversation history is saved to disk, so context carries across sessions
-- **Multi-format support** — indexes Markdown (`.md`), PDF, and HTML files
-- **Fast semantic search** — uses vector embeddings to find relevant docs, not just keyword matching
-- **Simple CLI** — just type and ask, no complex setup per query
-- **Optional API mode** — can be extended to use a remote API instead of Ollama _(coming soon)_
+- **RAG pipeline** — embed → retrieve → generate → cite sources
+- **Streaming answers** — token-by-token output from Ollama
+- **Multi-format** — Markdown, PDF, HTML support
+- **Persistent memory** — conversation history saved to disk
+- **Model override** — one-shot `--model` flag per query
+- **Model validation** — warns if model is not pulled in Ollama
+- **Semantic chunking** — sentence-aware with configurable overlap
+- **Configurable** — 11 settings via `ezdoc config`
 
----
-
-## Installation
-
-> Requires [Node.js](https://nodejs.org) v18+ and [Ollama](https://ollama.ai) installed locally.
+## Configuration
 
 ```bash
-npm install -g ezdoc
+ezdoc config           # show all settings
+ezdoc config --set model=mistral
+ezdoc config --set chromaDbUrl=http://192.168.1.50:8000
 ```
 
-Pull the required Ollama models:
+| Key | Default | Description |
+|-----|---------|-------------|
+| `model` | `llama3` | Ollama chat model |
+| `embedModel` | `nomic-embed-text` | Ollama embedding model |
+| `chunkSize` | `1024` | Max characters per chunk |
+| `chunkOverlap` | `200` | Overlap between chunks |
+| `embeddingConcurrency` | `2` | Parallel embedding requests |
+| `topK` | `8` | Chunks retrieved per query |
+| `ChromaDbUrl` | `http://localhost:8000` | ChromaDB server URL |
+| `ollamaHost` | `http://localhost:11434` | Ollama server URL |
+| `memoryPath` | `~/.ezdoc/memory.json` | Conversation history file |
+| `docsPath` | set by `init` | Path to indexed docs |
 
-```bash
-ollama pull llama3
-ollama pull nomic-embed-text
-```
+Config file: `~/.ezdoc/config.json`
 
----
+## Supported File Formats
 
-## Quick Start
-
-**1. Initialize EZDOC in your docs folder:**
-
-```bash
-ezdoc init --path ./my-docs
-```
-
-This will index all `.md`, `.pdf`, and `.html` files in the folder. For large documentation sets (50–100GB), this may take a while — run it once and it persists.
-
-**2. Ask a question:**
-
-```bash
-ezdoc ask "How do I create an enum in TypeScript?"
-```
-
-**3. Ask a follow-up (memory is persistent):**
-
-```bash
-ezdoc ask "Can I use const enums instead?"
-```
-
-EZDOC remembers your previous questions and answers across sessions.
-
----
-
-## CLI Commands
-
-| Command                   | Description                                |
-| ------------------------- | ------------------------------------------ |
-| `ezdoc init --path <dir>` | Index a documentation folder               |
-| `ezdoc ask "<question>"`  | Ask a question                             |
-| `ezdoc memory list`       | View saved conversation history            |
-| `ezdoc memory clear`      | Clear all conversation history             |
-| `ezdoc index status`      | Show index info (file count, last updated) |
-| `ezdoc index rebuild`     | Rebuild the document index from scratch    |
-| `ezdoc config`            | View or edit configuration                 |
-
----
+| Format | Extension |
+|--------|-----------|
+| Markdown | `.md` |
+| PDF | `.pdf` |
+| HTML | `.html` |
 
 ## How It Works
 
 ```
-Your Question
-     │
-     ▼
-[Embedding Model]  ──→  Vector similarity search
-                               │
-                               ▼
-                     [Most relevant doc chunks]
-                               │
-                               ▼
-               [Local LLM] + [Conversation Memory]
-                               │
-                               ▼
-                           Answer
+Your docs (.md / .html / .pdf)
+        │
+        ▼
+   Chunking (sentence-aware, overlapping)
+        │
+        ▼
+   Embedding (Ollama + nomic-embed-text)
+        │
+        ▼
+   ChromaDB vector store
+        │
+        ▼
+   Your question → embed → retrieve top-K chunks → LLM generates answer
 ```
 
-1. When you run `ezdoc init`, all documents are split into chunks and converted to vector embeddings stored locally (via ChromaDB).
-2. When you ask a question, it's embedded the same way and matched against your doc chunks.
-3. The top matching chunks are passed to your local LLM as context.
-4. The LLM generates an answer grounded in your documentation.
-5. The conversation is saved to disk for future context.
-
----
-
-## Configuration
-
-EZDOC stores its config at `~/.ezdoc/config.json`.
-
-```json
-{
-  "model": "llama3",
-  "embedModel": "nomic-embed-text",
-  "chunkSize": 1024,
-  "topK": 8,
-  "memoryPath": "~/.ezdoc/memory.json",
-  "indexPath": "~/.ezdoc/index",
-  "apiMode": false
-}
-```
-
-| Key          | Description                              | Default                |
-| ------------ | ---------------------------------------- | ---------------------- |
-| `model`      | Ollama model to use for answers          | `llama3`               |
-| `embedModel` | Ollama model for embeddings              | `nomic-embed-text`     |
-| `chunkSize`  | Token size per document chunk            | `1024`                 |
-| `topK`       | Number of doc chunks retrieved per query | `8`                    |
-| `memoryPath` | Where conversation history is saved      | `~/.ezdoc/memory.json` |
-| `apiMode`    | Use remote API instead of Ollama         | `false`                |
-
----
-
-## Supported File Formats
-
-| Format   | Extension |
-| -------- | --------- |
-| Markdown | `.md`     |
-| PDF      | `.pdf`    |
-| HTML     | `.html`   |
-
-More formats coming soon.
-
----
-
-## Memory
-
-EZDOC saves conversation history persistently at `~/.ezdoc/memory.json`. This means:
-
-- Follow-up questions carry context from previous sessions
-- You can pick up where you left off days later
-- Clear it anytime with `ezdoc memory clear`
-
----
+- **Chunking**: Sentence-boundary-aware with configurable overlap. Large segments fall back to word-level packing.
+- **Retrieval**: Cosine-similarity search over the vector index.
+- **Generation**: Context is injected into the system prompt. The LLM answers based *only* on the provided documentation.
 
 ## Tech Stack
 
-| Layer            | Technology                        |
-| ---------------- | --------------------------------- |
-| Language         | TypeScript                        |
-| CLI Framework    | _(TBD — e.g. Commander.js / Ink)_ |
-| Local LLM        | Ollama                            |
-| Vector Database  | ChromaDB                          |
-| Embedding Model  | nomic-embed-text                  |
-| Document Parsing | custom parsers per format         |
-
----
-
-## Roadmap
-
-- [x] Core `ask` command with RAG pipeline
-- [x] Persistent memory (file-based)
-- [x] Markdown, PDF, HTML support
-- [ ] Interactive TUI mode
-- [ ] `ezdoc chat` — multi-turn conversation mode
-- [ ] Remote API support (OpenAI-compatible)
-- [ ] Plugin system for custom document parsers
-- [ ] Watch mode — auto-reindex when files change
-
----
+- TypeScript (strict mode, ESM)
+- [Commander.js](https://github.com/tj/commander.js) — CLI framework
+- [Ollama JS](https://github.com/ollama/ollama-js) — local LLM + embeddings
+- [ChromaDB](https://www.trychroma.com/) — vector database
+- [pdfjs-dist](https://github.com/mozilla/pdf.js) — PDF text extraction
+- [chalk](https://github.com/chalk/chalk) — terminal colors
+- [ora](https://github.com/sindresorhus/ora) — spinners
 
 ## License
 

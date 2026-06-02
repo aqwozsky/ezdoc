@@ -1,190 +1,183 @@
-# EZDOC
+# ezdoc
 
-> İnternet bağlantısı gerektirmeyen, yerel dökümanlarını yapay zeka ile okuyup sorgulayabileceğin CLI aracı.
+İnternet bağlantısı gerektirmeyen, yerel dökümanlarını yapay zeka ile okuyup sorgulayabileceğin CLI aracı.
+
+Markdown, HTML ve PDF dökümanlarını indeksle, doğal dilde soru sor. Her şey yerel olarak [Ollama](https://ollama.com) + [ChromaDB](https://www.trychroma.com/) ile çalışır.
+
+## Gereksinimler
+
+- [Ollama](https://ollama.com) yerel olarak çalışıyor olmalı (`ollama serve`)
+- [ChromaDB](https://www.trychroma.com/) 8000 portunda çalışıyor olmalı
+- Node.js >= 20
+
+Gerekli modelleri indir:
 
 ```bash
-ezdoc ask "TypeScript ile enum nasıl oluştururum?"
+ollama pull llama3              # veya istediğin herhangi bir sohbet modeli
+ollama pull nomic-embed-text    # embedding modeli
 ```
 
----
+ChromaDB'yi başlat:
 
-## EZDOC Nedir?
-
-EZDOC, bilgisayarında yerel olarak sakladığın dökümanları yerel bir yapay zeka modeli kullanarak sorgulayabilmeni sağlayan bir komut satırı aracıdır. Döküman klasörünü göster, sorunu düz Türkçe yaz, cevabı al — tamamen çevrimdışı.
-
-Sorularını anlamak ve en alakalı belgeleri bulmak için yerel bir LLM (Ollama üzerinden) kullanır. Yalnızca ona verdiğin şeyleri bilen, kişisel bir yapay zeka asistanı gibi düşün.
-
----
-
-## Özellikler
-
-- **Tamamen çevrimdışı** — her şey kendi bilgisayarında çalışır, veriler dışarı çıkmaz
-- **Yerel yapay zeka** — Ollama destekli, `llama3`, `mistral`, `deepseek-coder` gibi modeller çalışır
-- **Kalıcı hafıza** — konuşma geçmişi diske kaydedilir, oturumlar arası bağlam korunur
-- **Çoklu format desteği** — Markdown (`.md`), PDF ve HTML dosyalarını indeksler
-- **Hızlı semantik arama** — yalnızca kelime eşleşmesi değil, vektör tabanlı anlam araması yapar
-- **Sade CLI** — sadece yaz ve sor, sorgu başına karmaşık kurulum yok
-- **Opsiyonel API modu** — uzak API kullanımına genişletilebilir _(yakında)_
-
----
+```bash
+chroma run --path ./chroma-data
+# veya uvx ile:
+uvx --from chromadb chroma run --path ./chroma-data --port 8000
+```
 
 ## Kurulum
 
-> [Node.js](https://nodejs.org) v18+ ve [Ollama](https://ollama.ai) kurulu olmalıdır.
+### Hızlı kurulum (önerilen)
 
 ```bash
-npm install -g ezdoc
+git clone https://github.com/aqwozsky/ezdoc.git
+cd ezdoc
+./install.sh
 ```
 
-Gerekli Ollama modellerini indir:
+Bu script:
+- Node.js >= 20 ve npm kontrolü yapar
+- Bağımlılıkları kurar ve projeyi derler
+- `~/.local/share/ezdoc` dizinine kurar
+- `~/.local/bin` altında `ezdoc` komutunu oluşturur
+
+Eğer `~/.local/bin` PATH'inde yoksa, `~/.zshrc` veya `~/.bashrc` dosyana ekle:
 
 ```bash
-ollama pull llama3
-ollama pull nomic-embed-text
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
----
+Sonra: `source ~/.zshrc`
+
+### npm ile kurulum
+
+```bash
+npm install -g github:aqwozsky/ezdoc
+```
+
+Repo'yu klonlar ve `prepare` script'i ile otomatik derler.
+
+### Manuel kurulum
+
+```bash
+git clone https://github.com/aqwozsky/ezdoc.git
+cd ezdoc
+npm install
+npm run build
+npm link                    # `ezdoc` komutunu global yapar
+```
+
+### Kurulum sonrası
+
+```bash
+ezdoc install               # config dizini ve varsayılan ayarları oluşturur
+```
 
 ## Hızlı Başlangıç
 
-**1. Döküman klasörünü EZDOC ile başlat:**
-
 ```bash
-ezdoc init --path ./dokumanlari
+# 1. Dökümanlarını indeksle
+ezdoc init --path ~/dokumanlarim
+
+# 2. Soru sor
+ezdoc ask "Kimlik doğrulama sistemi nasıl yapılandırılır?"
+
+# 3. Tek dosya ekle
+ezdoc add ~/dokumanlarim/yeni-sayfa.md
+
+# 4. Farklı model ile sor
+ezdoc ask "Mimariyi açıkla" --model mistral
 ```
 
-Bu komut klasördeki tüm `.md`, `.pdf` ve `.html` dosyalarını indeksler. Büyük döküman setleri için (50–100GB) bu işlem biraz zaman alabilir — bir kez yapılır ve kalıcı olarak saklanır.
+## Komutlar
 
-**2. Soru sor:**
+| Komut | Açıklama |
+|-------|----------|
+| `ezdoc init --path <dizin> [--force]` | Döküman dizinini indeksle |
+| `ezdoc ask <soru> [--model <isim>]` | Soru sor, isteğe bağlı model seç |
+| `ezdoc add <dosya>` | Tek dosyayı indekse ekle |
+| `ezdoc install` | Config dizini ve varsayılan ayarları oluştur |
+| `ezdoc index status` | Koleksiyon adı, chunk sayısı, döküman yolunu göster |
+| `ezdoc index rebuild` | İndeksi sıfırdan yeniden oluştur |
+| `ezdoc memory list` | Konuşma geçmişini göster |
+| `ezdoc memory clear` | Tüm konuşma geçmişini temizle |
+| `ezdoc config` | Mevcut ayarları göster |
+| `ezdoc config --set anahtar=deger` | Ayar güncelle |
+
+## Özellikler
+
+- **Tamamen çevrimdışı** — her şey bilgisayarında çalışır, veriler dışarı çıkmaz
+- **RAG pipeline** — gömü → getir → üret → kaynak göster
+- **Akışlı cevaplar** — Ollama'dan token token çıktı
+- **Çoklu format** — Markdown, PDF, HTML desteği
+- **Kalıcı hafıza** — konuşma geçmişi diske kaydedilir
+- **Model override** — sorgu başına `--model` bayrağı
+- **Model doğrulama** — model Ollama'da yüklü değilse uyarı
+- **Anlamsal parçalama** — cümle bazlı, örtüşmeli bölme
+- **Yapılandırılabilir** — 11 ayar, `ezdoc config` ile
+
+## Yapılandırma
 
 ```bash
-ezdoc ask "TypeScript ile enum nasıl oluştururum?"
+ezdoc config           # tüm ayarları göster
+ezdoc config --set model=mistral
+ezdoc config --set chromaDbUrl=http://192.168.1.50:8000
 ```
 
-**3. Devam sorusu sor (hafıza kalıcıdır):**
+| Anahtar | Varsayılan | Açıklama |
+|---------|-----------|----------|
+| `model` | `llama3` | Ollama sohbet modeli |
+| `embedModel` | `nomic-embed-text` | Ollama embedding modeli |
+| `chunkSize` | `1024` | Parça başına maksimum karakter |
+| `chunkOverlap` | `200` | Parçalar arası örtüşme |
+| `embeddingConcurrency` | `2` | Paralel embedding isteği |
+| `topK` | `8` | Sorgu başına getirilen parça sayısı |
+| `ChromaDbUrl` | `http://localhost:8000` | ChromaDB sunucu adresi |
+| `ollamaHost` | `http://localhost:11434` | Ollama sunucu adresi |
+| `memoryPath` | `~/.ezdoc/memory.json` | Konuşma geçmişi dosyası |
+| `docsPath` | `init` ile belirlenir | İndekslenen dökümanların yolu |
 
-```bash
-ezdoc ask "Bunun yerine const enum kullanabilir miyim?"
-```
+Config dosyası: `~/.ezdoc/config.json`
 
-EZDOC önceki sorularını ve cevaplarını oturumlar arası hatırlar.
+## Desteklenen Dosya Formatları
 
----
-
-## CLI Komutları
-
-| Komut                        | Açıklama                                               |
-| ---------------------------- | ------------------------------------------------------ |
-| `ezdoc init --path <klasör>` | Döküman klasörünü indeksle                             |
-| `ezdoc ask "<soru>"`         | Soru sor                                               |
-| `ezdoc memory list`          | Kayıtlı konuşma geçmişini görüntüle                    |
-| `ezdoc memory clear`         | Tüm konuşma geçmişini temizle                          |
-| `ezdoc index status`         | İndeks bilgisini göster (dosya sayısı, son güncelleme) |
-| `ezdoc index rebuild`        | Döküman indeksini sıfırdan yeniden oluştur             |
-| `ezdoc config`               | Yapılandırmayı görüntüle veya düzenle                  |
-
----
+| Format | Uzantı |
+|--------|--------|
+| Markdown | `.md` |
+| PDF | `.pdf` |
+| HTML | `.html` |
 
 ## Nasıl Çalışır?
 
 ```
-Sorunuz
-   │
-   ▼
-[Embedding Modeli]  ──→  Vektör benzerlik araması
-                                │
-                                ▼
-                   [En alakalı döküman parçaları]
-                                │
-                                ▼
-             [Yerel LLM] + [Konuşma Hafızası]
-                                │
-                                ▼
-                            Cevap
+Dökümanların (.md / .html / .pdf)
+        │
+        ▼
+   Parçalama (cümle bazlı, örtüşmeli)
+        │
+        ▼
+   Embedding (Ollama + nomic-embed-text)
+        │
+        ▼
+   ChromaDB vektör deposu
+        │
+        ▼
+   Soru → gömü → en alakalı K parça → LLM cevap üretir
 ```
 
-1. `ezdoc init` çalıştırıldığında, tüm dökümanlar parçalara bölünür ve yerel olarak (ChromaDB ile) vektör gömülerine dönüştürülür.
-2. Soru sorduğunda, soru aynı şekilde gömüye çevrilir ve döküman parçalarıyla eşleştirilir.
-3. En alakalı parçalar bağlam olarak yerel LLM'e gönderilir.
-4. LLM, dökümanlarına dayalı bir cevap üretir.
-5. Konuşma ileride kullanılmak üzere diske kaydedilir.
-
----
-
-## Yapılandırma
-
-EZDOC yapılandırmasını `~/.ezdoc/config.json` dosyasında saklar.
-
-```json
-{
-  "model": "llama3",
-  "embedModel": "nomic-embed-text",
-  "chunkSize": 1024,
-  "topK": 8,
-  "memoryPath": "~/.ezdoc/memory.json",
-  "indexPath": "~/.ezdoc/index",
-  "apiMode": false
-}
-```
-
-| Anahtar      | Açıklama                                      | Varsayılan             |
-| ------------ | --------------------------------------------- | ---------------------- |
-| `model`      | Cevaplar için kullanılacak Ollama modeli      | `llama3`               |
-| `embedModel` | Gömü için kullanılacak Ollama modeli          | `nomic-embed-text`     |
-| `chunkSize`  | Döküman parçası başına token boyutu           | `1024`                 |
-| `topK`       | Sorgu başına getirilen döküman parçası sayısı | `8`                    |
-| `memoryPath` | Konuşma geçmişinin kaydedileceği yer          | `~/.ezdoc/memory.json` |
-| `apiMode`    | Ollama yerine uzak API kullan                 | `false`                |
-
----
-
-## Desteklenen Dosya Formatları
-
-| Format   | Uzantı  |
-| -------- | ------- |
-| Markdown | `.md`   |
-| PDF      | `.pdf`  |
-| HTML     | `.html` |
-
-Yakında daha fazla format eklenecek.
-
----
-
-## Hafıza
-
-EZDOC konuşma geçmişini `~/.ezdoc/memory.json` dosyasına kalıcı olarak kaydeder. Bu şu anlama gelir:
-
-- Devam soruları önceki oturumların bağlamını taşır
-- Günler sonra kaldığın yerden devam edebilirsin
-- İstediğin zaman `ezdoc memory clear` ile temizleyebilirsin
-
----
+- **Parçalama**: Cümle sınırı farkında, ayarlanabilir örtüşme. Büyük parçalar kelime seviyesinde bölünür.
+- **Getirme**: Vektör indeksi üzerinde kosinüs benzerliği araması.
+- **Üretim**: Bağlam sistem prompt'una eklenir. LLM yalnızca verilen dökümana dayalı cevap verir.
 
 ## Teknoloji Yığını
 
-| Katman             | Teknoloji                                  |
-| ------------------ | ------------------------------------------ |
-| Dil                | TypeScript                                 |
-| CLI Çerçevesi      | _(Belirlenecek — örn. Commander.js / Ink)_ |
-| Yerel LLM          | Ollama                                     |
-| Vektör Veritabanı  | ChromaDB                                   |
-| Gömü Modeli        | nomic-embed-text                           |
-| Döküman Ayrıştırma | format başına özel ayrıştırıcılar          |
-
----
-
-## Yol Haritası
-
-- [x] RAG pipeline ile temel `ask` komutu
-- [x] Kalıcı hafıza (dosya tabanlı)
-- [x] Markdown, PDF, HTML desteği
-- [ ] Etkileşimli TUI modu
-- [ ] `ezdoc chat` — çok turlu konuşma modu
-- [ ] Uzak API desteği (OpenAI uyumlu)
-- [ ] Özel döküman ayrıştırıcılar için eklenti sistemi
-- [ ] İzleme modu — dosyalar değiştiğinde otomatik yeniden indeksleme
-
----
+- TypeScript (strict mod, ESM)
+- [Commander.js](https://github.com/tj/commander.js) — CLI çerçevesi
+- [Ollama JS](https://github.com/ollama/ollama-js) — yerel LLM + embedding
+- [ChromaDB](https://www.trychroma.com/) — vektör veritabanı
+- [pdfjs-dist](https://github.com/mozilla/pdf.js) — PDF metin çıkarma
+- [chalk](https://github.com/chalk/chalk) — terminal renkleri
+- [ora](https://github.com/sindresorhus/ora) — spinner
 
 ## Lisans
 
