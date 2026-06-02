@@ -50,9 +50,10 @@ function printSources(results: Awaited<ReturnType<typeof queryChunks>>): void {
 
 export async function runAsk(question: string, llmName?: string): Promise<void> {
   const config = loadConfig();
+  const spinner = ora();
 
   // 1. Check Ollama
-  const spinner = ora("Connecting to Ollama...").start();
+  spinner.start("Connecting to Ollama...");
   const connected = await checkOllamaConnection();
   if (!connected) {
     spinner.fail(
@@ -69,7 +70,7 @@ export async function runAsk(question: string, llmName?: string): Promise<void> 
   }
 
   // 3. Embed question
-  spinner.start("Searching documentation...");
+  spinner.start("Embedding your question...");
   let queryEmbedding: number[];
   try {
     queryEmbedding = await embedText(question);
@@ -79,24 +80,34 @@ export async function runAsk(question: string, llmName?: string): Promise<void> 
     );
     process.exit(1);
   }
+  spinner.succeed(chalk.dim("Question embedded"));
 
   // 4. Retrieve relevant chunks
+  spinner.start("Searching through your documentation...");
   const results = await queryChunks(queryEmbedding);
   if (results.length === 0) {
     spinner.fail(chalk.yellow("No relevant documentation found."));
     process.exit(0);
   }
-  spinner.succeed(chalk.dim(`Found ${results.length} relevant chunks`));
+  spinner.succeed(
+    chalk.dim(`Found ${results.length} relevant chunk${results.length > 1 ? "s" : ""}`),
+  );
 
   // 5. Build context + history
+  spinner.start("Preparing context...");
   const context = buildContext(results);
-  const history = getLastNMessages(6); // last 3 turns
+  const history = getLastNMessages(6);
+  spinner.succeed(chalk.dim("Context ready"));
 
   // 6. Stream answer
-  console.log("\n" + chalk.bold.cyan("Answer:") + "\n");
+  console.log("\n" + chalk.bold.cyan("Thinking...") + "\n");
 
   let fullAnswer = "";
+  let firstChunk = true;
   await streamAskLLM(question, context, history, (chunk) => {
+    if (firstChunk) {
+      firstChunk = false;
+    }
     process.stdout.write(chalk.white(chunk));
     fullAnswer += chunk;
   }, llmName);

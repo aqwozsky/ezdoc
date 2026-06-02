@@ -14,10 +14,11 @@ export async function askLLM(
   context: string,
   history: Message[],
 ): Promise<string> {
-  const systemPrompt = `You are a helpful documentation assistant.
-Answer the user's question based ONLY on the provided documentation context.
-If the answer is not in the context, say "I couldn't find this in the documentation."
-Be concise and precise.
+  const systemPrompt = `You are a documentation assistant. Answer the user's question using the provided documentation context below.
+- Use the context as your primary source. If the context contains relevant information, synthesize a helpful answer from it.
+- If the context only partially covers the topic, share what you found and note what's missing.
+- Only say "I couldn't find this in the documentation" if the context has zero relevant information.
+- Keep answers concise and well-structured.
 
 Documentation context:
 ${context}`;
@@ -52,10 +53,11 @@ export async function streamAskLLM(
   onChunk: (chunk: string) => void,
   modelOverride?: string,
 ): Promise<string> {
-  const systemPrompt = `You are a helpful documentation assistant.
-Answer the user's question based ONLY on the provided documentation context.
-If the answer is not in the context, say "I couldn't find this in the documentation."
-Be concise and precise.
+  const systemPrompt = `You are a documentation assistant. Answer the user's question using the provided documentation context below.
+- Use the context as your primary source. If the context contains relevant information, synthesize a helpful answer from it.
+- If the context only partially covers the topic, share what you found and note what's missing.
+- Only say "I couldn't find this in the documentation" if the context has zero relevant information.
+- Keep answers concise and well-structured.
 
 Documentation context:
 ${context}`;
