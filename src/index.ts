@@ -18,7 +18,7 @@ const program = new Command();
 program
   .name("ezdoc")
   .description("Offline-first AI documentation assistant")
-  .version("1.0.0");
+  .version("1.1.0");
 
 // ---------------------------------------------------------------------------
 // ezdoc install

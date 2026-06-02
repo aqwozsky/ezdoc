@@ -81,9 +81,9 @@ if [ ! -f "$SCRIPT_DIR/package.json" ]; then
     exit 1
 fi
 
-# Copy everything except node_modules, dist, .git, and test files
-rsync -a --exclude='node_modules' --exclude='dist' --exclude='.git' --exclude='tests' --exclude='.ezdoc' "$SCRIPT_DIR/" "$EZDOC_DIR/" 2>/dev/null || {
-    # rsync may not exist, fallback to cp
+# Copy everything except node_modules, .git, and test files
+# dist/ is included — if missing, we'll build below
+rsync -a --exclude='node_modules' --exclude='.git' --exclude='tests' --exclude='.ezdoc' "$SCRIPT_DIR/" "$EZDOC_DIR/" 2>/dev/null || {
     shopt -s extglob
     cp -r "$SCRIPT_DIR"/* "$EZDOC_DIR/" 2>/dev/null || true
 }
@@ -91,27 +91,31 @@ rsync -a --exclude='node_modules' --exclude='dist' --exclude='.git' --exclude='t
 echo -e "  ${GREEN}✓${NC} Files copied to $EZDOC_DIR"
 
 # ──────────────────────────────────────────────────────────
-# 4. Install dependencies & build
+# 4. Install dependencies & build (if needed)
 # ──────────────────────────────────────────────────────────
 
 echo ""
 echo -e "${BOLD}[4/6]${NC} Installing dependencies..."
 
 cd "$EZDOC_DIR"
-npm install --omit=dev 2>&1 | tail -1
+
+# Use --ignore-scripts to prevent prepare from running during install
+npm install --omit=dev --ignore-scripts 2>&1 | tail -1
 
 echo ""
 echo -e "${BOLD}[5/6]${NC} Building..."
 
-# Check if dist already exists from a pre-build
-if [ ! -d "$EZDOC_DIR/dist" ] || [ ! -f "$EZDOC_DIR/dist/index.js" ]; then
+# Check if dist already exists from a pre-build (rsync copied it)
+if [ -f "$EZDOC_DIR/dist/index.js" ]; then
+    echo -e "  ${GREEN}✓${NC} Already built (using pre-built dist/)"
+else
     # Install dev deps temporarily for build
-    npm install --include=dev 2>&1 | tail -1
+    npm install --include=dev --ignore-scripts 2>&1 | tail -1
     npx tsc 2>&1
+    # Add shebang
+    node -e "const fs=require('fs');const f='dist/index.js';const c=fs.readFileSync(f,'utf8');fs.writeFileSync(f,'#!/usr/bin/env node\n'+c.replace('#!/usr/bin/env node\n',''))" 2>/dev/null
     # Remove dev deps after build
     npm prune --production 2>&1 | tail -1
-else
-    echo -e "  ${GREEN}✓${NC} Already built (using pre-built dist/)"
 fi
 
 echo -e "  ${GREEN}✓${NC} Build complete"

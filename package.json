@@ -1,19 +1,40 @@
 {
   "name": "ezdoc",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline-first CLI tool to read, search, and query your local documentation using AI — no internet required.",
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
     "ezdoc": "./dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "tsx src/index.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "postbuild": "node -e \"const fs=require('fs');const f='dist/index.js';const c=fs.readFileSync(f,'utf8');fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c.replace('#!/usr/bin/env node\\n',''))\"",
+    "prepare": "npm run build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "cli",
+    "documentation",
+    "ai",
+    "rag",
+    "ollama",
+    "chromadb",
+    "offline",
+    "vector-search",
+    "llm",
+    "pdf",
+    "markdown"
+  ],
+  "author": "aqwozsky",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aqwozsky/ezdoc.git"
+  },
   "devDependencies": {
     "@types/node": "^25.9.1",
     "tsx": "^4.22.4",
