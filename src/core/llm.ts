@@ -14,11 +14,14 @@ export async function askLLM(
   context: string,
   history: Message[],
 ): Promise<string> {
-  const systemPrompt = `You are a documentation assistant. Answer the user's question using the provided documentation context below.
-- Use the context as your primary source. If the context contains relevant information, synthesize a helpful answer from it.
-- If the context only partially covers the topic, share what you found and note what's missing.
-- Only say "I couldn't find this in the documentation" if the context has zero relevant information.
+  const systemPrompt = `You are a documentation assistant. Answer the user's question using BOTH the provided documentation context AND your own knowledge.
+
+RULES:
+- If the answer is fully covered by the docs, start with "[From docs] " and answer from the context.
+- If the answer is partially in the docs, start with "[Mixed] " and clearly separate what came from docs vs your own knowledge.
+- If the answer is NOT in the docs at all, start with "[From knowledge] " and answer from your own understanding.
 - Keep answers concise and well-structured.
+- Cite specific files or sections when using the docs.
 
 Documentation context:
 ${context}`;
@@ -53,11 +56,14 @@ export async function streamAskLLM(
   onChunk: (chunk: string) => void,
   modelOverride?: string,
 ): Promise<string> {
-  const systemPrompt = `You are a documentation assistant. Answer the user's question using the provided documentation context below.
-- Use the context as your primary source. If the context contains relevant information, synthesize a helpful answer from it.
-- If the context only partially covers the topic, share what you found and note what's missing.
-- Only say "I couldn't find this in the documentation" if the context has zero relevant information.
+  const systemPrompt = `You are a documentation assistant. Answer the user's question using BOTH the provided documentation context AND your own knowledge.
+
+RULES:
+- If the answer is fully covered by the docs, start with "[From docs] " and answer from the context.
+- If the answer is partially in the docs, start with "[Mixed] " and clearly separate what came from docs vs your own knowledge.
+- If the answer is NOT in the docs at all, start with "[From knowledge] " and answer from your own understanding.
 - Keep answers concise and well-structured.
+- Cite specific files or sections when using the docs.
 
 Documentation context:
 ${context}`;

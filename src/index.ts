@@ -3,6 +3,7 @@
 import { Command } from "commander";
 import path from "node:path";
 import chalk from "chalk";
+import ora from "ora";
 import { runAsk } from "./commands/ask.js";
 import { runInit } from "./commands/init.js";
 import { clearMemory, getMessages } from "./core/memory.js";
@@ -10,6 +11,8 @@ import { getIndexStats, clearIndex, storeChunks } from "./core/retriever.js";
 import { loadConfig, saveConfig } from "./utils/config.js";
 import { Install } from "./commands/install.js";
 import { processFile } from "./core/embedder.js";
+import { downloadDocument } from "./commands/fetch.js";
+import { runWatch } from "./commands/watch.js";
 
 const config = loadConfig();
 
@@ -191,9 +194,7 @@ program
     const ext = path.extname(file).toLowerCase();
     if (![".md", ".pdf", ".html"].includes(ext)) {
       console.log(
-        chalk.red(
-          "Unsupported file format. Supported: .md, .pdf, .html",
-        ),
+        chalk.red("Unsupported file format. Supported: .md, .pdf, .html"),
       );
       process.exit(1);
     }
@@ -206,6 +207,67 @@ program
 
     await storeChunks(chunks);
     console.log(chalk.green(`✓ Added: ${file} (${chunks.length} chunks)`));
+  });
+
+// ---------------------------------------------------------------------------
+// ezdoc fetch <url> [path]
+// ---------------------------------------------------------------------------
+program
+  .command("fetch <url> [path]")
+  .description("Download a document from a URL and optionally index it")
+  .option("--index", "Add the downloaded file to the index")
+  .action(
+    async (
+      url: string,
+      savePath: string | undefined,
+      options: { index?: boolean },
+    ) => {
+      const targetPath =
+        savePath ?? path.join(config.docsPath, path.basename(url));
+      const spinner = ora("Downloading document...").start();
+      try {
+        await downloadDocument(url, targetPath);
+        spinner.succeed(chalk.green(`✓ Downloaded to ${targetPath}`));
+      } catch (err) {
+        spinner.fail(chalk.red(`Download failed: ${(err as Error).message}`));
+        process.exit(1);
+      }
+
+      if (options.index) {
+        const spinner2 = ora("Indexing...").start();
+        try {
+          const chunks = await processFile(targetPath);
+          if (chunks.length > 0) {
+            await storeChunks(chunks);
+            spinner2.succeed(
+              chalk.green(`✓ Indexed (${chunks.length} chunks)`),
+            );
+          } else {
+            spinner2.warn(chalk.yellow("No content extracted, skipping index"));
+          }
+        } catch (err) {
+          spinner2.fail(chalk.red(`Index failed: ${(err as Error).message}`));
+        }
+      }
+    },
+  );
+
+// ---------------------------------------------------------------------------
+// watch
+// ---------------------------------------------------------------------------
+program
+  .command("watch")
+  .description("Watch a directory and auto-index changes")
+  .option("--path <dir>", "Directory to watch")
+  .action((options: { path?: string }) => {
+    const dir = options.path ?? config.docsPath;
+    if (!dir) {
+      console.error(
+        chalk.red("No path. Use --path <dir> or run ezdoc init first."),
+      );
+      process.exit(1);
+    }
+    runWatch(dir);
   });
 
 // ---------------------------------------------------------------------------

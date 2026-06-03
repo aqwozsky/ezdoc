@@ -8,7 +8,7 @@
 ## Todo
 
 [x] Model validation — warn if --model is not pulled in Ollama, suggest ollama pull
-[] ezdoc fetch <url> — download docs (.md/.pdf/.html) from URL and save to docs folder
+[x] ezdoc fetch <url> — download docs (.md/.pdf/.html) from URL and save to docs folder
 [] ezdoc serve — tiny HTTP API with POST /ask endpoint for browser/tool queries
-[] ezdoc watch — watch a directory and auto-index new/changed files
+[x] ezdoc watch — watch a directory and auto-index new/changed files
 [] Unit tests — vitest, start with chunkText and splitIntoSegments pure functions
