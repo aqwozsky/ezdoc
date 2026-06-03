@@ -7,6 +7,7 @@ import type { Config } from "../types/index.js";
 
 export const EZDOC_DIR = path.join(os.homedir(), ".ezdoc");
 export const CONFIG_PATH = path.join(EZDOC_DIR, "config.json");
+export const ezdocVersionFile = path.join(EZDOC_DIR, "version.ezdoc");
 
 // You can change here. Other than that please do not touch the code.
 export const DEFAULT_CONFIG: Config = {
@@ -22,7 +23,9 @@ export const DEFAULT_CONFIG: Config = {
   docsPath: path.join(EZDOC_DIR, "docs"),
   ChromaDbUrl: "http://localhost:8000",
   ollamaHost: "http://localhost:11434", // Default host (localhost)
+  autoCheck: true,
 };
+
 //
 export const defaultJsonConfig = JSON.stringify(DEFAULT_CONFIG, null, 2);
 

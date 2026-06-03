@@ -98,8 +98,14 @@ ezdoc ask "How do I configure the logging system?"
 # 3. Add a single file
 ezdoc add ~/my-docs/new-page.md
 
-# 4. Ask with a different model
+# 4. Fetch a doc from the web and index it
+ezdoc fetch https://example.com/docs/api.md --index
+
+# 5. Ask with a different model
 ezdoc ask "Explain the architecture" --model mistral
+
+# 6. Watch a directory for changes
+ezdoc watch --path ~/my-docs
 ```
 
 ## Commands
@@ -109,6 +115,9 @@ ezdoc ask "Explain the architecture" --model mistral
 | `ezdoc init --path <dir> [--force]` | Index a documentation folder |
 | `ezdoc ask <question> [--model <name>]` | Ask a question, optional model override |
 | `ezdoc add <file>` | Add a single file to the index |
+| `ezdoc fetch <url> [path] [--index]` | Download a doc from URL, optionally index it |
+| `ezdoc watch [--path <dir>]` | Watch a directory and auto-index changes |
+| `ezdoc update [--check] [--always <bool>]` | Check for or install updates |
 | `ezdoc install` | Create config directory and default config |
 | `ezdoc index status` | Show collection name, chunk count, docs path |
 | `ezdoc index rebuild` | Wipe and re-index from the saved docs path |
@@ -121,13 +130,33 @@ ezdoc ask "Explain the architecture" --model mistral
 
 - **Fully offline** — runs entirely on your machine, no data leaves your system
 - **RAG pipeline** — embed → retrieve → generate → cite sources
+- **Smart answers** — tags each response: `[From docs]`, `[Mixed]`, or `[From knowledge]`
 - **Streaming answers** — token-by-token output from Ollama
 - **Multi-format** — Markdown, PDF, HTML support
 - **Persistent memory** — conversation history saved to disk
 - **Model override** — one-shot `--model` flag per query
 - **Model validation** — warns if model is not pulled in Ollama
 - **Semantic chunking** — sentence-aware with configurable overlap
-- **Configurable** — 11 settings via `ezdoc config`
+- **Auto-update checker** — optionally checks for new versions on each run
+- **Download docs** — `fetch` command downloads .md/.pdf/.html from URLs
+- **Watch mode** — auto-index when files are added or changed
+- **Configurable** — 12 settings via `ezdoc config`
+
+## Updates
+
+```bash
+# Check if a newer version is available
+ezdoc update --check
+
+# Install the latest version (git pull + install.sh)
+ezdoc update
+
+# Enable/disable automatic update checks on startup
+ezdoc update --always true
+ezdoc update --always false
+```
+
+Updates are tracked via `version.ezdoc` in the repo. Auto-check runs silently in the background on each command (unless disabled).
 
 ## Configuration
 
@@ -147,6 +176,7 @@ ezdoc config --set chromaDbUrl=http://192.168.1.50:8000
 | `topK` | `8` | Chunks retrieved per query |
 | `ChromaDbUrl` | `http://localhost:8000` | ChromaDB server URL |
 | `ollamaHost` | `http://localhost:11434` | Ollama server URL |
+| `autoCheck` | `true` | Auto-check for updates on startup |
 | `memoryPath` | `~/.ezdoc/memory.json` | Conversation history file |
 | `docsPath` | set by `init` | Path to indexed docs |
 
@@ -176,11 +206,13 @@ Your docs (.md / .html / .pdf)
         │
         ▼
    Your question → embed → retrieve top-K chunks → LLM generates answer
+   ─────────────────────────────────────────────────────────────────────
+   Answer tagged: [From docs] | [Mixed] | [From knowledge]
 ```
 
 - **Chunking**: Sentence-boundary-aware with configurable overlap. Large segments fall back to word-level packing.
 - **Retrieval**: Cosine-similarity search over the vector index.
-- **Generation**: Context is injected into the system prompt. The LLM answers based *only* on the provided documentation.
+- **Answer tags**: Each response starts with a source tag so you know where the info came from.
 
 ## Tech Stack
 

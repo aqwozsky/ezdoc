@@ -1,6 +1,6 @@
 // src/index.ts
 
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
@@ -13,6 +13,13 @@ import { Install } from "./commands/install.js";
 import { processFile } from "./core/embedder.js";
 import { downloadDocument } from "./commands/fetch.js";
 import { runWatch } from "./commands/watch.js";
+import {
+  checkForUpdate,
+  setAutoCheck,
+  fetchRemoteVersion,
+  isUpdateAvailable,
+  getLocalVersion,
+} from "./core/update.js";
 
 const config = loadConfig();
 
@@ -21,7 +28,7 @@ const program = new Command();
 program
   .name("ezdoc")
   .description("Offline-first AI documentation assistant")
-  .version("1.1.0");
+  .version("1.2.0");
 
 // ---------------------------------------------------------------------------
 // ezdoc install
@@ -269,6 +276,74 @@ program
     }
     runWatch(dir);
   });
+
+// ---------------------------------------------------------------------------
+// ezdoc update
+// ---------------------------------------------------------------------------
+
+program
+  .command("update")
+  .description("Check for or install updates")
+  .option("--check", "Check if an update is available")
+  .option("--always <value>", "Enable or disable auto-check (true/false)")
+  .action(async (options: { check?: boolean; always?: string }) => {
+    // --always true/false
+    if (options.always !== undefined) {
+      setAutoCheck(options.always === "true");
+      return;
+    }
+
+    // --check
+    if (options.check) {
+      const remote = await fetchRemoteVersion();
+      if (!remote) {
+        console.log(chalk.red("Could not reach update server."));
+        return;
+      }
+      const local = getLocalVersion();
+      if (isUpdateAvailable(local, remote)) {
+        console.log(chalk.yellow(`Update available: ${local} → ${remote}`));
+        console.log(chalk.dim("Run: ezdoc update"));
+      } else {
+        console.log(chalk.green(`✓ Already up to date (${local})`));
+      }
+      return;
+    }
+
+    // Default: install update via git pull
+    console.log(chalk.cyan("Checking for updates..."));
+    const remote = await fetchRemoteVersion();
+    if (!remote) {
+      console.log(chalk.red("Could not reach update server."));
+      return;
+    }
+    const local = getLocalVersion();
+    if (!isUpdateAvailable(local, remote)) {
+      console.log(chalk.green(`✓ Already up to date (${local})`));
+      return;
+    }
+
+    console.log(chalk.yellow(`Updating ${local} → ${remote}...`));
+    const { execSync } = await import("node:child_process");
+    try {
+      const repoDir = new URL("..", import.meta.url).pathname;
+      execSync("git pull", { cwd: repoDir, stdio: "inherit" });
+      execSync("bash install.sh", { cwd: repoDir, stdio: "inherit" });
+      console.log(chalk.green("✓ Update complete!"));
+    } catch {
+      console.log(
+        chalk.red("Update failed. Try: git pull && bash install.sh"),
+      );
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// Auto-check for updates (fire-and-forget, won't block commands)
+// ---------------------------------------------------------------------------
+
+if (config.autoCheck) {
+  checkForUpdate();
+}
 
 // ---------------------------------------------------------------------------
 // Parse

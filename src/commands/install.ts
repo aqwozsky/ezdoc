@@ -1,9 +1,14 @@
-import { mkdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile, copyFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
+import { existsSync } from "node:fs";
 import chalk from "chalk";
 
-import { CONFIG_PATH, defaultJsonConfig } from "../utils/config.js";
+import {
+  CONFIG_PATH,
+  defaultJsonConfig,
+  EZDOC_DIR,
+} from "../utils/config.js";
 
 // Vars
 const folderName = ".ezdoc";
@@ -51,6 +56,15 @@ export async function createNeededFilesAndFolders() {
     });
 
     await writeFile(CONFIG_PATH, defaultJsonConfig, "utf8");
+
+    // Copy version.ezdoc from source to ~/.ezdoc/
+    const sourceVersion = new URL("../../version.ezdoc", import.meta.url)
+      .pathname;
+    const targetVersion = path.join(EZDOC_DIR, "version.ezdoc");
+    if (existsSync(sourceVersion)) {
+      await mkdir(EZDOC_DIR, { recursive: true });
+      await copyFile(sourceVersion, targetVersion);
+    }
 
     console.log(chalk.green("Created needed folders and files!"));
   } catch (err) {

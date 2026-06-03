@@ -98,8 +98,14 @@ ezdoc ask "Kimlik doğrulama sistemi nasıl yapılandırılır?"
 # 3. Tek dosya ekle
 ezdoc add ~/dokumanlarim/yeni-sayfa.md
 
-# 4. Farklı model ile sor
+# 4. Web'den döküman indir ve indeksle
+ezdoc fetch https://example.com/docs/api.md --index
+
+# 5. Farklı model ile sor
 ezdoc ask "Mimariyi açıkla" --model mistral
+
+# 6. Dizini izle, değişiklikleri otomatik indeksle
+ezdoc watch --path ~/dokumanlarim
 ```
 
 ## Komutlar
@@ -109,6 +115,9 @@ ezdoc ask "Mimariyi açıkla" --model mistral
 | `ezdoc init --path <dizin> [--force]` | Döküman dizinini indeksle |
 | `ezdoc ask <soru> [--model <isim>]` | Soru sor, isteğe bağlı model seç |
 | `ezdoc add <dosya>` | Tek dosyayı indekse ekle |
+| `ezdoc fetch <url> [yol] [--index]` | URL'den döküman indir, isteğe bağlı indeksle |
+| `ezdoc watch [--path <dizin>]` | Dizini izle, değişiklikleri otomatik indeksle |
+| `ezdoc update [--check] [--always <bool>]` | Güncelleme kontrol et veya kur |
 | `ezdoc install` | Config dizini ve varsayılan ayarları oluştur |
 | `ezdoc index status` | Koleksiyon adı, chunk sayısı, döküman yolunu göster |
 | `ezdoc index rebuild` | İndeksi sıfırdan yeniden oluştur |
@@ -121,13 +130,33 @@ ezdoc ask "Mimariyi açıkla" --model mistral
 
 - **Tamamen çevrimdışı** — her şey bilgisayarında çalışır, veriler dışarı çıkmaz
 - **RAG pipeline** — gömü → getir → üret → kaynak göster
+- **Akıllı cevaplar** — her cevap etiketlenir: `[From docs]`, `[Mixed]`, `[From knowledge]`
 - **Akışlı cevaplar** — Ollama'dan token token çıktı
 - **Çoklu format** — Markdown, PDF, HTML desteği
 - **Kalıcı hafıza** — konuşma geçmişi diske kaydedilir
 - **Model override** — sorgu başına `--model` bayrağı
 - **Model doğrulama** — model Ollama'da yüklü değilse uyarı
 - **Anlamsal parçalama** — cümle bazlı, örtüşmeli bölme
-- **Yapılandırılabilir** — 11 ayar, `ezdoc config` ile
+- **Otomatik güncelleme** — her komutta yeni sürüm kontrolü (isteğe bağlı)
+- **Döküman indirme** — `fetch` ile URL'den .md/.pdf/.html indir
+- **İzleme modu** — dosya eklenince/değişince otomatik indeksleme
+- **Yapılandırılabilir** — 12 ayar, `ezdoc config` ile
+
+## Güncellemeler
+
+```bash
+# Yeni sürüm var mı kontrol et
+ezdoc update --check
+
+# En son sürümü kur (git pull + install.sh)
+ezdoc update
+
+# Otomatik güncelleme kontrolünü aç/kapat
+ezdoc update --always true
+ezdoc update --always false
+```
+
+Güncellemeler repo'daki `version.ezdoc` dosyası üzerinden takip edilir. Otomatik kontrol her komutta sessizce arka planda çalışır (kapatılmadıysa).
 
 ## Yapılandırma
 
@@ -147,6 +176,7 @@ ezdoc config --set chromaDbUrl=http://192.168.1.50:8000
 | `topK` | `8` | Sorgu başına getirilen parça sayısı |
 | `ChromaDbUrl` | `http://localhost:8000` | ChromaDB sunucu adresi |
 | `ollamaHost` | `http://localhost:11434` | Ollama sunucu adresi |
+| `autoCheck` | `true` | Başlangıçta otomatik güncelleme kontrolü |
 | `memoryPath` | `~/.ezdoc/memory.json` | Konuşma geçmişi dosyası |
 | `docsPath` | `init` ile belirlenir | İndekslenen dökümanların yolu |
 
@@ -176,11 +206,13 @@ Dökümanların (.md / .html / .pdf)
         │
         ▼
    Soru → gömü → en alakalı K parça → LLM cevap üretir
+   ─────────────────────────────────────────────────────────
+   Cevap etiketi: [From docs] | [Mixed] | [From knowledge]
 ```
 
 - **Parçalama**: Cümle sınırı farkında, ayarlanabilir örtüşme. Büyük parçalar kelime seviyesinde bölünür.
 - **Getirme**: Vektör indeksi üzerinde kosinüs benzerliği araması.
-- **Üretim**: Bağlam sistem prompt'una eklenir. LLM yalnızca verilen dökümana dayalı cevap verir.
+- **Cevap etiketleri**: Her cevap kaynak etiketiyle başlar, bilginin nereden geldiğini bilirsin.
 
 ## Teknoloji Yığını
 

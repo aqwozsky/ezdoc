@@ -13,6 +13,7 @@ export interface Config {
   docsPath: string;
   ChromaDbUrl: string;
   ollamaHost: string;
+  autoCheck: boolean;
 }
 
 export interface Message {
