@@ -1,6 +1,6 @@
 {
   "name": "ezdoc",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Offline-first CLI tool to read, search, and query your local documentation using AI — no internet required.",
   "type": "module",
   "main": "./dist/index.js",

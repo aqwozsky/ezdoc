@@ -14,6 +14,10 @@ import { processFile } from "./core/embedder.js";
 import { downloadDocument } from "./commands/fetch.js";
 import { runWatch } from "./commands/watch.js";
 import {
+  runServe,
+  stopDaemon,
+} from "./commands/serve.js";
+import {
   checkForUpdate,
   setAutoCheck,
   fetchRemoteVersion,
@@ -28,7 +32,7 @@ const program = new Command();
 program
   .name("ezdoc")
   .description("Offline-first AI documentation assistant")
-  .version("1.2.0");
+  .version("1.2.1");
 
 // ---------------------------------------------------------------------------
 // ezdoc install
@@ -278,6 +282,32 @@ program
   });
 
 // ---------------------------------------------------------------------------
+// ezdoc serve
+// ---------------------------------------------------------------------------
+
+program
+  .command("serve")
+  .description("Start HTTP API server")
+  .option("--port <number>", "Port to listen on", "3000")
+  .option("--daemon", "Run in background (daemon mode)")
+  .action(async (options: { port?: string; daemon?: boolean }) => {
+    const port = parseInt(options.port ?? "3000");
+    const daemon = options.daemon === true;
+    await runServe(port, daemon);
+  });
+
+// ---------------------------------------------------------------------------
+// ezdoc stop
+// ---------------------------------------------------------------------------
+
+program
+  .command("stop")
+  .description("Stop the background server daemon")
+  .action(() => {
+    stopDaemon();
+  });
+
+// ---------------------------------------------------------------------------
 // ezdoc update
 // ---------------------------------------------------------------------------
 
@@ -331,9 +361,7 @@ program
       execSync("bash install.sh", { cwd: repoDir, stdio: "inherit" });
       console.log(chalk.green("✓ Update complete!"));
     } catch {
-      console.log(
-        chalk.red("Update failed. Try: git pull && bash install.sh"),
-      );
+      console.log(chalk.red("Update failed. Try: git pull && bash install.sh"));
     }
   });
 

@@ -10,6 +10,7 @@
 [x] Model validation — warn if --model is not pulled in Ollama, suggest ollama pull
 [x] ezdoc fetch <url> — download docs (.md/.pdf/.html) from URL and save to docs folder
 [x] Auto-update checker — ezdoc update --check, --always, version.ezdoc
-[] ezdoc serve — tiny HTTP API with POST /ask endpoint for browser/tool queries
+[x] ezdoc serve — HTTP API with POST /ask, GET /health, /status, auto-starts ChromaDB
+[x] ezdoc serve --daemon — run server in background (detached), ezdoc stop to kill
 [x] ezdoc watch — watch a directory and auto-index new/changed files
 [] Unit tests — vitest, start with chunkText and splitIntoSegments pure functions
