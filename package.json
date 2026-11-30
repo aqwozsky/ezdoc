@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "dev": "tsx src/index.ts",
+    "prebuild": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));const v=fs.readFileSync('version.ezdoc','utf8').trim();if(p.version!==v){p.version=v;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n');console.log('version synced: '+v)}\"",
     "build": "tsc",
     "postbuild": "node -e \"const fs=require('fs');const f='dist/index.js';const c=fs.readFileSync(f,'utf8');fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c.replace('#!/usr/bin/env node\\n',''))\"",
     "prepare": "npm run build"
@@ -33,7 +34,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aqwozsky/ezdoc.git"
+    "url": "git+https://github.com/BarisTheDeveloper/ezdoc.git"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",

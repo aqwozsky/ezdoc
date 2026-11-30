@@ -90,6 +90,10 @@ rsync -a --exclude='node_modules' --exclude='.git' --exclude='tests' --exclude='
 
 echo -e "  ${GREEN}✓${NC} Files copied to $EZDOC_DIR"
 
+# Copy version.ezdoc to ~/.ezdoc/ for version tracking
+mkdir -p "$HOME/.ezdoc"
+cp "$SCRIPT_DIR/version.ezdoc" "$HOME/.ezdoc/version.ezdoc" 2>/dev/null || true
+
 # ──────────────────────────────────────────────────────────
 # 4. Install dependencies & build (if needed)
 # ──────────────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import { loadConfig, saveConfig, ezdocVersionFile } from "../utils/config.js";
 import chalk from "chalk";
 
 const GITHUB_RAW =
-  "https://raw.githubusercontent.com/aqwozsky/ezdoc/main/version.ezdoc";
+  "https://raw.githubusercontent.com/BarisTheDeveloper/ezdoc/main/version.ezdoc";
 
 // Source version file (bundled with the code)
 const BUNDLED_VERSION_FILE = new URL("../../version.ezdoc", import.meta.url)

@@ -32,7 +32,7 @@ const program = new Command();
 program
   .name("ezdoc")
   .description("Offline-first AI documentation assistant")
-  .version("1.2.1");
+  .version(getLocalVersion());
 
 // ---------------------------------------------------------------------------
 // ezdoc install
